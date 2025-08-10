@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImgSol-Reduse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { margin: 0; background: #f9fafb; color: #111; padding-top:70px; }
+
+    /* ===== HEADER ===== */
+    header {
+      width:100%;background:#0b63d6;color:#fff;position:fixed;top:0;left:0;z-index:9999;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    }
+    header .inner {
+      max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    header nav a {
+      padding:8px 12px;border-radius:8px;font-weight:500;color:#fff;text-decoration:none;
+    }
+    header nav a:hover { background:rgba(255,255,255,0.15); }
+    header #hambtn {
+      display:none;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.08);
+      align-items:center;justify-content:center;cursor:pointer;border:0;
+    }
+    header #hambtn span {
+      width:20px;height:2px;background:#fff;border-radius:2px;position:relative;display:block;
+    }
+    header #mobileMenu {
+      max-height:0;overflow:hidden;transition:max-height 0.3s ease;background:#0b63d6;
+    }
+    header #mobileMenu a {
+      display:block;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,0.05);
+      font-weight:600;color:#fff;text-decoration:none;margin:4px 0;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .container { display: flex; max-width: 1100px; width: 100%; gap: 2rem; margin: 0 auto; padding: 2rem; }
+    .upload-box, .settings-box {
+      background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.05); flex: 1;
+    }
+    .upload-box { text-align: center; border: 2px dashed #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; }
+    .upload-box input { display: none; }
+    .upload-label { cursor: pointer; padding: 1rem 2rem; background: #007bff; color: white; border-radius: 8px; margin-top: 1rem; font-weight: 600; }
+    .example-photos img { width: 70px; margin: 0.5rem; border-radius: 6px; cursor: pointer; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+    .form-group input, .form-group select { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
+    .resolution-toggle { display: flex; align-items: center; gap: 1rem; }
+    .preview-img { margin-top: 1rem; max-width: 100%; border-radius: 8px; }
+    button#resizeBtn {
+      margin-top: 2rem; background: #007bff; color: #fff; border: none;
+      padding: 0.75rem 2rem; border-radius: 6px; font-size: 1rem; cursor: pointer;
+    }
+    #resolutionInputs input { width: calc(50% - 0.5rem); display: inline-block; margin-right: 0.5rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 880px) {
+      .container { flex-direction: column; padding: 1rem; }
+      header nav { display:none; }
+      header #hambtn { display:flex; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER START ===== -->
+<header>
+  <div class="inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:40px;height:40px;border-radius:8px;background:#fff;color:#0b63d6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">IS</div>
+      <div style="font-size:18px;font-weight:600;">ImgSol</div>
+    </div>
+    <nav>
+      <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+    </nav>
+    <button id="hambtn"><span></span></button>
+  </div>
+  <div id="mobileMenu">
+    <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+  </div>
+</header>
+<!-- ===== HEADER END ===== -->
+
+<div class="container">
+  <div class="upload-box">
+    <h2>Upload Images</h2>
+    <p>Drag & drop files here to upload images</p>
+    <p>Supported images: JPG, JPEG, PNG, WEBP & GIF</p>
+    <input type="file" id="uploadInput" accept="image/*">
+    <label for="uploadInput" class="upload-label">Select image</label>
+    <div class="example-photos">
+      <img src="https://randomuser.me/api/portraits/men/75.jpg" onclick="loadExample(this.src)">
+      <img src="https://randomuser.me/api/portraits/men/44.jpg" onclick="loadExample(this.src)">
+    </div>
+  </div>
+  <div class="settings-box">
+    <h3>Output image requirements</h3>
+    <div class="form-group">
+      <label>Maximum file size</label>
+      <input type="number" id="maxSize" placeholder="Not set">
+    </div>
+    <div class="form-group">
+      <label>Format</label>
+      <select id="format">
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Compression method</label>
+      <div class="resolution-toggle">
+        <label><input type="radio" name="resolution" value="auto" checked> Auto resolution</label>
+        <label><input type="radio" name="resolution" value="fixed"> Fixed resolution</label>
+      </div>
+    </div>
+    <div class="form-group" id="resolutionInputs" style="display:none">
+      <input type="number" id="width" placeholder="Width (px)">
+      <input type="number" id="height" placeholder="Height (px)">
+    </div>
+    <button id="resizeBtn">Resize & Download</button>
+    <img id="preview" class="preview-img" style="display:none">
+  </div>
+</div>
+
+<script>
+  // ===== Header Mobile Menu Toggle =====
+  const hambtn = document.getElementById('hambtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hambtn.addEventListener('click', ()=>{
+    if(mobileMenu.style.maxHeight === '0px' || mobileMenu.style.maxHeight === ''){
+      mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+    } else {
+      mobileMenu.style.maxHeight = '0';
+    }
+  });
+
+  // ===== Image Upload Logic =====
+  const uploadInput = document.getElementById('uploadInput');
+  const preview = document.getElementById('preview');
+  let uploadedImage;
+
+  uploadInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedImage = new Image();
+        uploadedImage.onload = () => preview.src = e.target.result;
+        uploadedImage.src = e.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.querySelectorAll('input[name="resolution"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const mode = document.querySelector('input[name="resolution"]:checked').value;
+      document.getElementById('resolutionInputs').style.display = (mode === 'fixed') ? 'block' : 'none';
+    });
+  });
+
+  function loadExample(src) {
+    uploadedImage = new Image();
+    uploadedImage.crossOrigin = "anonymous";
+    uploadedImage.onload = () => preview.src = src;
+    uploadedImage.src = src;
+    preview.style.display = 'block';
+  }
+
+  document.getElementById('resizeBtn').addEventListener('click', async () => {
+    if (!uploadedImage) return alert('Please upload an image.');
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    let width = uploadedImage.width;
+    let height = uploadedImage.height;
+
+    if (document.querySelector('input[name="resolution"]:checked').value === 'fixed') {
+      const inputWidth = parseInt(document.getElementById('width').value);
+      const inputHeight = parseInt(document.getElementById('height').value);
+      if (inputWidth > 0 && inputHeight > 0) {
+        width = inputWidth;
+        height = inputHeight;
+      } else {
+        alert('Enter valid width and height.');
+        return;
+      }
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(uploadedImage, 0, 0, width, height);
+
+    let format = document.getElementById('format').value;
+    let maxSize = parseInt(document.getElementById('maxSize').value) || 200;
+    let blob;
+
+    for (let q = 0.95; q >= 0.1; q -= 0.05) {
+      blob = await new Promise(resolve => canvas.toBlob(resolve, format, q));
+      if (blob.size / 1024 <= maxSize) break;
+    }
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'resized-image.' + format.split('/')[1];
+    link.click();
+  });
+</script>
+</body>
+</html>

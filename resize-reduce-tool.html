@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resize & Reduce Image Tool</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+    color: #333;
+    padding-top: 70px; /* Prevent content overlap with fixed header */
+  }
+  h1 {
+    text-align: center;
+    color: #2d8cff;
+    margin: 15px 8px 5px;
+    font-size: 22px;
+  }
+  p.center {
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 15px;
+  }
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+    gap: 10px;
+  }
+  .uploader, .settings {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    flex: 1;
+    min-width: 260px;
+  }
+  .uploader {
+    text-align: center;
+    border: 2px dashed #cce5ff;
+    transition: background 0.3s;
+  }
+  .uploader.dragover {
+    background-color: #e6f2ff;
+  }
+  .uploader button {
+    background-color: #2d8cff;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.3s;
+  }
+  .uploader button:hover {
+    background-color: #1b6ed8;
+  }
+  label {
+    font-weight: bold;
+    margin: 5px 0 3px;
+    display: block;
+    font-size: 13px;
+  }
+  select, input {
+    width: 100%;
+    padding: 7px;
+    margin-bottom: 6px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 13px;
+  }
+  .radio-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .radio-group label {
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .note {
+    font-size: 11px;
+    color: gray;
+    margin-top: -4px;
+    margin-bottom: 6px;
+  }
+  button.download-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 9px 14px;
+    font-size: 13px;
+    border-radius: 20px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+    transition: background 0.3s;
+  }
+  button.download-btn:hover {
+    background-color: #1e8a39;
+  }
+  .preview img {
+    max-width: 100%;
+    border: 1px solid #ccc;
+    margin-top: 8px;
+    border-radius: 4px;
+  }
+  /* ===== HEADER ===== */
+  header {
+    width:100%;
+    background:#0b63d6;
+    color:#fff;
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:9999;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+  header .inner {
+    max-width:1200px;
+    margin:0 auto;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  header nav {
+    display:flex;
+    gap:12px;
+  }
+  header nav a {
+    padding:8px 12px;
+    border-radius:8px;
+    font-weight:500;
+    color:#fff;
+    text-decoration:none;
+  }
+  header nav a:hover { background:rgba(255,255,255,0.15); }
+  #hambtn {
+    display:none;
+    width:40px;
+    height:40px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.08);
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border:0;
+  }
+  #hambtn span {
+    width:20px;
+    height:2px;
+    background:#fff;
+    display:block;
+    position:relative;
+  }
+  #hambtn span::before,
+  #hambtn span::after {
+    content:"";
+    width:20px;
+    height:2px;
+    background:#fff;
+    position:absolute;
+    left:0;
+  }
+  #hambtn span::before { top:-6px; }
+  #hambtn span::after { top:6px; }
+  #mobileMenu {
+    display:none;
+    flex-direction:column;
+    background:#0b63d6;
+    padding:10px;
+  }
+  #mobileMenu a {
+    padding:10px;
+    color:#fff;
+    text-decoration:none;
+    border-radius:6px;
+  }
+  #mobileMenu a:hover {
+    background:rgba(255,255,255,0.15);
+  }
+  @media (max-width: 768px) {
+    header nav { display:none; }
+    #hambtn { display:flex; }
+    #mobileMenu.show { display:flex; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:40px;height:40px;border-radius:8px;background:#fff;color:#0b63d6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">IS</div>
+      <div style="font-size:18px;font-weight:600;">ImgSol</div>
+    </div>
+    <nav>
+      <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+    </nav>
+    <button id="hambtn"><span></span></button>
+  </div>
+  <div id="mobileMenu">
+    <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+  </div>
+</header>
+
+<h1>Resize & Reduce Image Size</h1>
+<p class="center">Upload an image to start editing</p>
+
+<div class="container">
+  <div class="uploader" id="drop-area">
+    <p><strong>Upload Images</strong></p>
+    <p style="font-size:12px;">Drag & drop or select a file</p>
+    <p style="font-size:11px;">Supported: JPG, PNG, WEBP, GIF</p>
+    <button onclick="document.getElementById('fileElem').click()">Select Image</button>
+    <input type="file" id="fileElem" accept="image/*" style="display:none"/>
+    <div class="preview">
+      <img id="preview-img" />
+    </div>
+  </div>
+
+  <div class="settings">
+    <label>Format</label>
+    <select id="format">
+      <option value="image/jpeg">JPG</option>
+      <option value="image/png">PNG</option>
+      <option value="image/webp">WEBP</option>
+    </select>
+    <label>Width</label>
+    <input id="width" placeholder="Not set" type="number"/>
+    <label>Height</label>
+    <input id="height" placeholder="Not set" type="number"/>
+    <label>Unit</label>
+    <select><option>px</option></select>
+    <label>Maximum file size</label>
+    <input id="max-size" placeholder="Not set" type="number"/>
+    <select><option>KB</option></select>
+    <label>Compression method</label>
+    <div class="radio-group">
+      <label><input type="radio" name="compression" value="auto" /> Auto resolution</label>
+      <label><input type="radio" name="compression" value="fixed" checked /> Fixed resolution</label>
+    </div>
+    <div id="fixed-options">
+      <label>Width</label>
+      <input id="fixed-width" placeholder="Not set" type="number"/>
+      <label>Height</label>
+      <input id="fixed-height" placeholder="Not set" type="number"/>
+      <label>Unit</label>
+      <select><option>px</option></select>
+    </div>
+    <p class="note">If no valid resolution is set, auto resolution will apply.</p>
+    <button class="download-btn" onclick="downloadImage()">Download</button>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+  // Mobile menu toggle
+  document.getElementById("hambtn").addEventListener("click", function(){
+    document.getElementById("mobileMenu").classList.toggle("show");
+  });
+
+  const dropArea = document.getElementById("drop-area");
+  const fileElem = document.getElementById("fileElem");
+  const previewImg = document.getElementById("preview-img");
+  const canvas = document.getElementById("canvas");
+
+  dropArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropArea.classList.add("dragover");
+  });
+  dropArea.addEventListener("dragleave", () => dropArea.classList.remove("dragover"));
+  dropArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropArea.classList.remove("dragover");
+    const file = e.dataTransfer.files[0];
+    if(file) loadImage(file);
+  });
+
+  fileElem.addEventListener("change", () => {
+    if(fileElem.files[0]) loadImage(fileElem.files[0]);
+  });
+
+  function loadImage(file) {
+    const reader = new FileReader();
+    reader.onload = e => previewImg.src = e.target.result;
+    reader.readAsDataURL(file);
+  }
+
+  function downloadImage() {
+    if (!previewImg.src) {
+      alert("Please upload an image first.");
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.src = previewImg.src;
+    img.onload = () => {
+      const format = document.getElementById("format").value;
+      const method = document.querySelector('input[name="compression"]:checked').value;
+      let width, height;
+      if (method === "fixed") {
+        width = parseInt(document.getElementById("fixed-width").value) || img.width;
+        height = parseInt(document.getElementById("fixed-height").value) || img.height;
+      } else {
+        width = img.width;
+        height = img.height;
+      }
+      const maxSize = parseInt(document.getElementById("max-size").value) || null;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let quality = 0.9;
+      function exportImg() {
+        canvas.toBlob((blob) => {
+          if (maxSize && blob.size / 1024 > maxSize && quality > 0.1) {
+            quality -= 0.05;
+            exportImg();
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "resized_image" + (format === "image/png" ? ".png" : format === "image/webp" ? ".webp" : ".jpg");
+            a.click();
+            URL.revokeObjectURL(url);
+          }
+        }, format, quality);
+      }
+      exportImg();
+    };
+  }
+
+  const compressionRadios = document.querySelectorAll('input[name="compression"]');
+  const fixedOptions = document.getElementById('fixed-options');
+  compressionRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      fixedOptions.style.display = (radio.value === 'fixed' && radio.checked) ? 'block' : 'none';
+    });
+  });
+  document.querySelector('input[name="compression"]:checked').dispatchEvent(new Event('change'));
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manual Image Cropper Tool </title>
+
+<!-- Cropper.js CSS -->
+<link href="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css" rel="stylesheet" />
+
+<style>
+  body {
+    margin: 0;
+    padding: 70px 0 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    width:100%;
+    background:#0b63d6;
+    color:#fff;
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:9999;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+  header .inner {
+    max-width:1200px;
+    margin:0 auto;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  header nav {
+    display: flex;
+    gap: 8px;
+  }
+  header nav a {
+    padding:8px 12px;
+    border-radius:8px;
+    font-weight:500;
+    color:#fff;
+    text-decoration:none;
+    white-space: nowrap;
+  }
+  header nav a:hover { background:rgba(255,255,255,0.15); }
+  header #hambtn {
+    display:none;
+    width:44px;
+    height:44px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.08);
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border:0;
+  }
+  header #hambtn span {
+    width:20px;
+    height:2px;
+    background:#fff;
+    border-radius:2px;
+    position:relative;
+    display:block;
+  }
+  header #hambtn span::before,
+  header #hambtn span::after {
+    content:"";
+    position:absolute;
+    width:20px;
+    height:2px;
+    background:#fff;
+    border-radius:2px;
+    left:0;
+    transition:0.3s;
+  }
+  header #hambtn span::before { top:-6px; }
+  header #hambtn span::after { top:6px; }
+  header #mobileMenu {
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.3s ease;
+    background:#0b63d6;
+  }
+  header #mobileMenu a {
+    display:block;
+    padding:12px 14px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.05);
+    font-weight:600;
+    color:#fff;
+    text-decoration:none;
+    margin:4px 0;
+  }
+
+  /* ===== CONTENT ===== */
+  .container {
+    display: flex;
+    max-width: 1100px;
+    width: 95%;
+    margin: 20px 0;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Steps card */
+  .steps {
+    flex: 1 1 300px;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+  .steps h2 {
+    margin-top: 0;
+    color: #007bff;
+    font-weight: 700;
+    margin-bottom: 15px;
+  }
+  .step {
+    background: #e3f2fd;
+    border-left: 5px solid #007bff;
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 1rem;
+    color: #004085;
+  }
+
+  /* Cropper area */
+  .crop-area {
+    flex: 2 1 500px;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .upload-label {
+    background: #007bff;
+    color: white;
+    padding: 14px 25px;
+    border-radius: 40px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 15px;
+    transition: background-color 0.3s ease;
+    text-align: center;
+  }
+  .upload-label:hover {
+    background: #0056b3;
+  }
+  input[type="file"] { display: none; }
+
+  #image {
+    max-width: 100%;
+    height: auto;
+    max-height: 400px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  button#cropBtn, button#downloadBtn {
+    margin-top: 20px;
+    padding: 12px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+    display: none;
+  }
+  button#cropBtn {
+    background: #28a745;
+    color: white;
+  }
+  button#cropBtn:hover {
+    background: #1e7e34;
+  }
+  button#downloadBtn {
+    background: #17a2b8;
+    color: white;
+  }
+  button#downloadBtn:hover {
+    background: #117a8b;
+  }
+
+  .preview {
+    margin-top: 25px;
+    width: 100%;
+    text-align: center;
+  }
+  .preview canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  /* Responsive tweaks */
+  @media(max-width: 720px) {
+    header nav { display:none; }
+    header #hambtn { display:flex; }
+    .container { flex-direction: column; align-items: center; }
+    .crop-area, .steps { max-width: 100%; }
+    #image { max-height: 300px; }
+    .upload-label, button#cropBtn, button#downloadBtn {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:40px;height:40px;border-radius:8px;background:#fff;color:#0b63d6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">IS</div>
+      <div style="font-size:18px;font-weight:600;">ImgSol</div>
+    </div>
+    <nav>
+      <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+    </nav>
+    <button id="hambtn"><span></span></button>
+  </div>
+  <div id="mobileMenu">
+    <a href="/">Resize</a>
+     
+       <a href="reduce.html">Reduce</a>
+      <a href="resize-reduce-tool.html">Resize & Reduce</a>
+      <a href="cropper.html">Cropper</a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="crop-area">
+    <label for="upload" class="upload-label">📁 Upload Image</label>
+    <input type="file" id="upload" accept="image/*" />
+    <img id="image" alt="Uploaded image for cropping" />
+    <button id="cropBtn">Crop & Preview</button>
+    <div class="preview"><canvas id="previewCanvas"></canvas></div>
+    <button id="downloadBtn">Download Cropped Image</button>
+  </div>
+
+  <div class="steps">
+    <h2>How to use</h2>
+    <div class="step"><strong>Step 1:</strong> Upload an image.</div>
+    <div class="step"><strong>Step 2:</strong> Adjust crop area.</div>
+    <div class="step"><strong>Step 3:</strong> Crop & preview.</div>
+    <div class="step"><strong>Step 4:</strong> Download result.</div>
+  </div>
+</div>
+
+<!-- Cropper.js -->
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js"></script>
+<script>
+  // Mobile menu toggle
+  const hambtn = document.getElementById('hambtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hambtn.addEventListener('click', () => {
+    mobileMenu.style.maxHeight = mobileMenu.style.maxHeight ? '' : mobileMenu.scrollHeight + 'px';
+  });
+
+  const uploadInput = document.getElementById('upload');
+  const image = document.getElementById('image');
+  const cropBtn = document.getElementById('cropBtn');
+  const previewCanvas = document.getElementById('previewCanvas');
+  const downloadBtn = document.getElementById('downloadBtn');
+  let cropper;
+
+  uploadInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    image.src = url;
+    image.style.display = 'block';
+
+    if (cropper) cropper.destroy();
+    cropper = new Cropper(image, {
+      viewMode: 1,
+      responsive: true,
+      autoCropArea: 0.8,
+      movable: true,
+      zoomable: true,
+      scalable: false,
+      background: true,
+    });
+
+    cropBtn.style.display = 'inline-block';
+    downloadBtn.style.display = 'none';
+    previewCanvas.getContext('2d').clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+  });
+
+  cropBtn.addEventListener('click', () => {
+    if (!cropper) return;
+    const canvas = cropper.getCroppedCanvas({ imageSmoothingQuality: 'high', maxWidth: 1000, maxHeight: 1000 });
+    if (!canvas) return;
+
+    previewCanvas.width = canvas.width;
+    previewCanvas.height = canvas.height;
+    previewCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+    downloadBtn.style.display = 'inline-block';
+    downloadBtn.onclick = () => {
+      previewCanvas.toBlob(blob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'cropped-image.png';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }, 'image/png');
+    };
+  });
+</script>
+</body>
+</html>
